@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Image CDN</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        #copy-notification {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex flex-col items-center p-4 sm:p-8">
+
+    <div class="w-full max-w-6xl mx-auto">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl sm:text-5xl font-bold text-gray-800">MSY local image</h1>
+            <p class="text-gray-600 mt-2 text-lg">A simple gallery to access hosted image links.</p>
+        </header>
+
+        <div id="gallery" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+
+        <div id="no-images" class="hidden text-center py-12">
+            <p class="text-gray-500 text-lg">No images found.</p>
+        </div>
+    </div>
+
+    <div id="copy-notification"
+        class="fixed bottom-10 bg-gray-900 text-white py-2 px-5 rounded-lg opacity-0 transform translate-y-5">
+        Link Copied to Clipboard!
+    </div>
+
+    <script type="module">
+        // This placeholder will be replaced by the build script
+        const imageFiles = [
+  "Phenix award.jpg",
+  "Screenshot 2025-10-19 at 5.10.50 PM.png",
+  "Screenshot 2025-10-19 at 5.12.30 PM.png",
+  "Screenshot 2025-10-19 at 5.13.33 PM.png"
+];
+
+        const gallery = document.getElementById('gallery');
+        const noImagesMessage = document.getElementById('no-images');
+        const copyNotification = document.getElementById('copy-notification');
+
+        if (imageFiles.length === 0) {
+            noImagesMessage.classList.remove('hidden');
+        } else {
+            imageFiles.forEach(fileName => {
+                const imageUrl = `./images/${fileName}`; // Use relative path for deployed site
+                createImageCard(imageUrl, fileName);
+            });
+        }
+
+        function createImageCard(imageUrl, fileName) {
+            const card = document.createElement('div');
+            card.className = 'bg-white rounded-xl shadow-md overflow-hidden';
+
+            const img = document.createElement('img');
+            img.src = imageUrl;
+            img.alt = fileName;
+            img.className = 'w-full h-48 object-cover';
+            img.onerror = () => { img.style.display = 'none'; };
+
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'p-4';
+
+            const nameP = document.createElement('p');
+            nameP.textContent = fileName;
+            nameP.className = 'text-gray-700 font-semibold truncate mb-2 text-sm';
+
+            const inputGroup = document.createElement('div');
+            inputGroup.className = 'flex items-center space-x-2';
+
+            const linkInput = document.createElement('input');
+            linkInput.type = 'text';
+            linkInput.value = `${window.location.origin}${window.location.pathname.replace('index.html', '')}images/${fileName}`;
+            linkInput.readOnly = true;
+            linkInput.className = 'flex-grow bg-gray-100 border text-gray-700 text-xs rounded-lg p-2.5';
+
+            const copyButton = document.createElement('button');
+            copyButton.textContent = 'Copy';
+            copyButton.className = 'bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg text-sm';
+            copyButton.addEventListener('click', () => {
+                navigator.clipboard.writeText(linkInput.value).then(() => showCopyNotification());
+            });
+
+            inputGroup.appendChild(linkInput);
+            inputGroup.appendChild(copyButton);
+            contentDiv.appendChild(nameP);
+            contentDiv.appendChild(inputGroup);
+            card.appendChild(img);
+            card.appendChild(contentDiv);
+            gallery.appendChild(card);
+        }
+
+        let notificationTimeout;
+        function showCopyNotification() {
+            clearTimeout(notificationTimeout);
+            copyNotification.style.opacity = '1';
+            copyNotification.style.transform = 'translateY(0)';
+            notificationTimeout = setTimeout(() => {
+                copyNotification.style.opacity = '0';
+                copyNotification.style.transform = 'translateY(20px)';
+            }, 2000);
+        }
+    </script>
+</body>
+
+</html>
